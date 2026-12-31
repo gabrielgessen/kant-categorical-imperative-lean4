@@ -1,0 +1,271 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{leanbg}{HTML}{F7F8FA}
+\definecolor{leanborder}{HTML}{D0D7DE}
+\definecolor{leankw}{HTML}{0550AE}
+\definecolor{leancomment}{HTML}{57606A}
+\definecolor{leanstr}{HTML}{0A3069}
+\definecolor{okgreen}{HTML}{1A7F37}
+\definecolor{gapred}{HTML}{CF222E}
+\definecolor{discblue}{HTML}{0969DA}
+\definecolor{repairedamber}{HTML}{9A6700}
+
+\newcommand{\code}[1]{{\ttfamily\small\def\_{\textunderscore\allowbreak}#1}}
+
+\lstdefinestyle{leanstyle}{
+  backgroundcolor=\color{leanbg},
+  frame=single,
+  rulecolor=\color{leanborder},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{leankw}\bfseries,
+  commentstyle=\color{leancomment}\itshape,
+  stringstyle=\color{leanstr},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  morekeywords={theorem,def,structure,namespace,end,let,in,by,exact,intro,rintro,rcases,refine,cases,apply,have,subst,rw,fun,Prop,Type,Bool,Unit,Fin,Nat,Or,And,False,True,Exists,match,with,if,then,else},
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  literate=
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {→}{{$\rightarrow$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {∧}{{$\wedge$}}1
+    {∨}{{$\vee$}}1
+    {¬}{{$\neg$}}1
+    {≠}{{$\neq$}}1
+    {≤}{{$\le$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {←}{{$\leftarrow$}}1
+    {·}{{$\cdot$}}1
+    {π}{{$\pi$}}1
+    {—}{{---}}1
+    {–}{{--}}1
+}
+
+\lstdefinestyle{shellstyle}{
+  backgroundcolor=\color{leanbg},
+  frame=single,
+  rulecolor=\color{leanborder},
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+\newcommand{\badgeok}{\textcolor{okgreen}{\textbf{Verified}}}
+\newcommand{\badgegap}{\textcolor{gapred}{\textbf{Gap / Countermodel}}}
+\newcommand{\badgedisc}{\textcolor{discblue}{\textbf{Discovery}}}
+\newcommand{\badgecontra}{\textcolor{gapred}{\textbf{Collision}}}
+
+\title{\textbf{Machine-Checking Kant's Categorical Imperative:\\
+Formal Verification, Finite Countermodels, and the Kant--Spinoza Absolutism Convergence in Lean 4}}
+
+\author{Gabriel Gessen\\
+\small Independent Formal-Methods Verification Study (\texttt{003\_Kant\_Categorical\_Imperative})}
+
+\date{December 30, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Immanuel Kant's \emph{Groundwork of the Metaphysics of Morals} (1785) proposes a purely formal decision procedure for moral permissibility---the Categorical Imperative---expressed through the Formula of Universal Law (\code{FUL}, tested via Contradiction in Conception \code{CC} and Contradiction in Will \code{CW}) and the Formula of Humanity (\code{FH}, possible rational assent), which Kant claims are ``only so many formulae of the very same law'' (GMS~4:436). We report a completely constructive, machine-checked audit in Lean~4 (\texttt{v4.37.1}). Layer~1 (\code{Provenance.lean}) verifies 17 verbatim-anchored excerpts against a SHA-256 frozen copy of T.~K.~Abbott's public-domain translation (Project Gutenberg \#5682), while Layer~2 (\code{CategoricalImperative.lean}) proves 12 pure-kernel theorems with \textbf{zero \code{sorry}, zero custom axioms, zero \code{native\_decide}, and literally zero classical Lean axioms} (pure intuitionistic type theory). Auditing Kant's four famous examples confirms that Example~2 (False Promise) generates a genuine, non-vacuous \code{CC}, whereas Example~1 (Suicide from Self-Love) yields no logical \code{CC} without an unstated teleological axiom (\code{SingleTelosAxiom}). Next, we prove two finite countermodels exposing classic structural failures of \code{FUL}: voluntary division of labor (``buy bread, never bake'') triggers a false-positive \code{CC}, while an index-gerrymandered false-promise maxim triggers a false negative---jointly refuting Kant's equivalence claim (\code{FUL <-> FH}) in \emph{both} directions while proving \code{FH} avoids both bugs simultaneously. Finally, formalizing Kant's 1797 \emph{Murderer at the Door} dilemma proves a flat duty collision (\code{False}) and establishes the \textbf{Kant--Spinoza Convergence Theorem}: despite starting from opposite ethical foundations (Duty vs.\ \emph{Conatus}), Kant (1797) and Spinoza (E4P72) arrive at the exact same absolutism paradox from the identical hidden axiom (\code{ContextBlindRule}).
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+% ============================================================================
+\section{Introduction and Provenance}
+\label{sec:intro}
+% ============================================================================
+
+Whereas Baruch Spinoza attempted to ground morality in descriptive self-preservation (\emph{conatus})~\citep{spinoza1677elwes}, Immanuel Kant's \emph{Groundwork of the Metaphysics of Morals} (1785)~\citep{kant1785abbott} takes the exact opposite approach: stripping morality of empirical self-interest altogether and reducing permissibility to a formal consistency test on maxims. Because Kant explicitly frames his Categorical Imperative in terms of \emph{logical contradiction} (Contradiction in Conception, \code{CC}) and \emph{volitional contradiction} (Contradiction in Will, \code{CW}), his ethical system is a prime target for formal verification in Lean~4~\citep{demoura2021lean4}.
+
+Following our frozen-corpus provenance methodology~\citep{daitch2025auditoria}, we freeze T.~K.~Abbott's public-domain translation of the \emph{Groundwork} (Project Gutenberg eBook~\#5682, 199,747~bytes, SHA-256 \code{a4dfea90\allowbreak e9dc3948\allowbreak 71bcae60\allowbreak 69025d16\allowbreak b3990f83\allowbreak ed5f17b5\allowbreak a00eef06\allowbreak 51e84758}) and verify 17 verbatim excerpts at 0-based Unicode offsets in \code{Provenance.lean} (4 theorems). Every philosophical theorem in \code{CategoricalImperative.lean} (12 theorems) executes in Lean~4's pure constructive kernel with \textbf{zero} axioms (\code{\#print axioms} reports ``does not depend on any axioms'' for all 12/12 domain theorems).
+
+% ============================================================================
+\section{Audit of Kant's Four Groundwork Examples (GMS 4:422--423)}
+\label{sec:examples}
+% ============================================================================
+
+We define a unified \code{MoralUniverse} carrying \code{PassesCC}, \code{PassesCW}, \code{PassesFUL := PassesCC /\textbackslash{} PassesCW}, and \code{PassesFH} (possible rational assent, GMS~4:429--430). Table~\ref{tab:examples} summarizes our formal audit of Kant's four famous examples:
+
+\begin{enumerate}
+  \item \textbf{Example 2 (False Promise --- Genuine \code{CC}):} In \code{PromisingWorld}, lending requires universal honesty (\code{CreditorsLend pi -> forall ag, pi ag = false}) and securing a fraudulent loan requires both lending and making a false promise. Theorem \code{ex2\_false\_promise\_genuine\_cc} proves in 3 lines (0 axioms) that universalizing false promises destroys its own precondition, yielding a genuine, non-vacuous Contradiction in Conception.
+  \item \textbf{Example 1 (Suicide from Self-Love --- Hidden Teleology Gap):} Kant argues that a natural law where self-love destroys life under hopeless suffering ``would contradict itself'' (GMS~4:422). Theorem \code{ex1\_suicide\_no\_logical\_cc\_countermodel} constructs a deterministic two-state natural law (\code{false = pleasant -> ContinueLife}, \code{true = despair -> EndLife}) with zero logical contradiction. Adding Kant's unstated Aristotelian premise \code{SingleTelosAxiom} (a single instinct cannot both promote and destroy life) restores the contradiction (\code{ex1\_suicide\_repaired\_with\_teleology}).
+  \item \textbf{Example 3 (Neglecting Talents) \& Example 4 (Refusing Charity):} Both pass \code{CC} (idle and selfish worlds are logically conceivable, as Kant acknowledges) and fail \code{CW} only given Kant's supplementary premises: \code{ex3\_talents\_passes\_cc\_fails\_cw} (rational beings necessarily will developed means) and \code{ex4\_charity\_selfish\_world\_deprives\_all\_aid} (universal non-beneficence deprives every finite agent of aid in distress).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Lean~4 audit of Kant's four \emph{Groundwork} examples (GMS~4:422--423).}
+\label{tab:examples}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Example} & \textbf{Duty Type} & \textbf{Lean Verdict} & \textbf{Formal Result (0 axioms)} \\
+\midrule
+Ex.\ 1: Suicide & Perfect (Self) & \badgegap & No logical \code{CC} without hidden \code{SingleTelosAxiom}. \\
+Ex.\ 2: False Promise & Perfect (Others) & \badgeok & Genuine \code{CC}: universal fraud destroys lending institution. \\
+Ex.\ 3: Idle Talents & Imperfect (Self) & \badgeok & Passes \code{CC}; fails \code{CW} under Rational Means Axiom. \\
+Ex.\ 4: No Charity & Imperfect (Others) & \badgeok & Passes \code{CC}; fails \code{CW} under Finite Human Vulnerability. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Two Classic Bugs in FUL and Refutation of Equivalence (GMS 4:436)}
+\label{sec:bugs}
+% ============================================================================
+
+Commentators from Hegel to \citet{korsgaard1996creating}, \citet{wood1999kant}, and \citet{parfit2011matters} have noted that the Formula of Universal Law suffers from both \emph{false positives} (rejecting morally innocent maxims) and \emph{false negatives} (accepting gerrymandered immoral maxims). Lean~4 proves both via concrete finite countermodels:
+
+\begin{itemize}
+  \item \textbf{FUL Bug \#1 --- False Positives (\code{ful\_false\_positive\_division\_of\_labor\_countermodel}):} Consider the innocent division-of-labor maxim \code{m\_buyOnly}: \emph{``Buy bread from a baker; never bake bread myself.''} Buying bread requires at least one baker (\code{exists ag, pi ag = false}). When universalized across all agents, nobody bakes bread, so \code{m\_buyOnly} fails \code{CC} (and thus \code{FUL})---yet voluntary market exchange 100\% satisfies \code{FH} (every baker consents).
+  \item \textbf{FUL Bug \#2 --- False Negatives (\code{ful\_false\_negative\_gerrymandering\_countermodel}):} In a 3-agent world (\code{Fin 3}) where promising survives whenever a majority ($\ge 2$ of $3$) keeps promises, the gerrymandered maxim \code{m\_gerry} (\emph{``if my index is 0, make a false promise; otherwise keep promises''}) preserves the institution when universalized (\code{PassesFUL = True}), yet deceives a lender without possible rational consent (\code{not PassesFH})!
+\end{itemize}
+
+Combining both countermodels yields \code{kant\_equivalence\_refuted\_both\_directions} (Listing~\ref{lst:equiv}): Kant's claim that \code{FUL} and \code{FH} are ``formulae of the very same law, and each of itself involves the other two'' (GMS~4:436) fails in \emph{both} directions. Moreover, \code{fh\_dominates\_ful\_on\_both\_classic\_bugs} proves that \code{FH} (possible rational assent) simultaneously accepts voluntary division of labor and rejects gerrymandered deception---getting both right where \code{FUL} gets both backwards (Figure~\ref{fig:matrix}).
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=leanstyle, caption={Refutation of Kant's equivalence claim (\code{FUL <-> FH}) in both directions (0 axioms).}, label={lst:equiv}]
+theorem kant_equivalence_refuted_both_directions :
+    (∃ U1 : MoralUniverse, ¬ U1.FormulationsEquivalent ∧ ∃ m, U1.PassesFUL m ∧ ¬ U1.PassesFH m) ∧
+    (∃ U2 : MoralUniverse, ¬ U2.FormulationsEquivalent ∧ ∃ m, U2.PassesFH m ∧ ¬ U2.PassesFUL m) := by
+  constructor
+  · rcases ful_false_negative_gerrymandering_countermodel with ⟨U, m, _, _, hFUL, hNotFH⟩
+    exact ⟨U, fun hEq => hNotFH ((hEq m).mp hFUL), m, hFUL, hNotFH⟩
+  · rcases ful_false_positive_division_of_labor_countermodel with ⟨U, m, _, hNotFUL, hFH⟩
+    exact ⟨U, fun hEq => hNotFUL ((hEq m).mpr hFH), m, hFH, hNotFUL⟩
+\end{lstlisting}
+\end{minipage}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  hdr/.style={rectangle, fill=gray!12, draw=gray!50, minimum width=3.1cm, minimum height=0.65cm, font=\footnotesize\bfseries, align=center},
+  cellok/.style={rectangle, fill=okgreen!10, draw=okgreen!65!black, text=okgreen!70!black, minimum width=3.1cm, minimum height=0.85cm, font=\footnotesize\bfseries, align=center},
+  cellbad/.style={rectangle, fill=gapred!10, draw=gapred!75!black, text=gapred!75!black, minimum width=3.1cm, minimum height=0.85cm, font=\footnotesize\bfseries, align=center},
+  lbl/.style={rectangle, fill=leankw!7, draw=leankw!60, minimum width=4.4cm, minimum height=0.85cm, font=\footnotesize\bfseries, align=center}
+]
+  \node[hdr, minimum width=4.4cm] (h0) {Test Maxim};
+  \node[hdr, right=0cm of h0] (h1) {FUL (\code{CC /\textbackslash{} CW})};
+  \node[hdr, right=0cm of h1] (h2) {FH (Rational Assent)};
+
+  \node[lbl, below=0cm of h0] (r1) {Buy Bread, Never Bake\\(Innocent Division of Labor)};
+  \node[cellbad, right=0cm of r1] (c11) {REJECTS (\code{CC})\\False Positive!};
+  \node[cellok, right=0cm of c11] (c12) {ACCEPTS\\Voluntary Consent};
+
+  \node[lbl, below=0cm of r1] (r2) {Gerrymandered False Promise\\(Agent 0 Only; Majority Honest)};
+  \node[cellbad, right=0cm of r2] (c21) {ACCEPTS\\False Negative!};
+  \node[cellok, right=0cm of c21] (c22) {REJECTS\\Deceives Victim};
+
+  \node[lbl, below=0cm of r2] (r3) {Universal False Promise\\(Groundwork Ex.\ 2)};
+  \node[cellok, right=0cm of r3] (c31) {REJECTS (\code{CC})\\Institution Collapses};
+  \node[cellok, right=0cm of c31] (c32) {REJECTS\\No Possible Assent};
+\end{tikzpicture}
+\caption{Head-to-head comparison of \code{FUL} vs.\ \code{FH} proved in \code{CategoricalImperative.lean}: \code{FH} avoids both classic \code{FUL} bugs simultaneously.}
+\label{fig:matrix}
+\end{figure}
+
+% ============================================================================
+\section{The Murderer at the Door (1797) and the Kant--Spinoza Convergence Theorem}
+\label{sec:convergence}
+% ============================================================================
+
+Does the Formula of Humanity solve every dilemma? In 1797, \citet{kant1797lie} famously argued that one must not lie even to a murderer at the door asking where one's friend is hiding. Formalizing this scenario in \code{MurdererAtDoorModel} exposes a flat duty collision even inside \code{FH}:
+\begin{itemize}
+  \item \textbf{Flat Duty Collision (\code{murderer\_at\_door\_flat\_duty\_collision}):} When lying is the sole way to protect an innocent friend's life (\code{HasMurdererDilemma}), \code{NeverLie} and \code{ProtectInnocent} prove \code{False} (0 axioms).
+  \item \textbf{The Kant--Spinoza Convergence Theorem (\code{kant\_spinoza\_convergence\_theorem}, Listing~\ref{lst:conv}):} Spinoza (E4P72) starts from descriptive \emph{conatus} and determinism; Kant (1797) starts from pure duty and transcendental autonomy. Yet Lean proves that \textbf{both} converge on absolute non-deception (\code{NeverLie}) at the exact cost of sacrificing life protection (\code{not ProtectInnocent}) from the \emph{identical hidden axiom}: \code{ContextBlindRule} (forbidding rules from branching on emergency contexts) paired with \code{PreservesSocialTrust}.
+  \item \textbf{Prioritized Humanity Resolution (\code{prioritized\_humanity\_resolves\_murderer\_dilemma}):} Dropping \code{ContextBlindRule} and ranking innocent life above an aggressor's claim to truthful aid in a murder yields a consistent finite model that simultaneously protects the innocent victim \emph{and} preserves normal social trust.
+\end{itemize}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=leanstyle, caption={The Kant--Spinoza Convergence Theorem (\code{CategoricalImperative.lean}, 0 axioms).}, label={lst:conv}]
+theorem kant_spinoza_convergence_theorem (M : MurdererAtDoorModel)
+    (hDil : M.HasMurdererDilemma)
+    (hTrustNeedsHonesty : ∀ π, M.PreservesSocialTrust π → ∃ c, ¬ M.IsDeceptive (π c))
+    (π : M.Context → M.Action)
+    (hTrust : M.PreservesSocialTrust π) (hBlind : M.ContextBlindRule π) :
+    M.NeverLie π ∧ ¬ M.ProtectInnocent π := by
+  have hNever : M.NeverLie π := by
+    rcases hTrustNeedsHonesty π hTrust with ⟨c0, hHon0⟩
+    intro c; rw [hBlind c c0]; exact hHon0
+  exact ⟨hNever, fun hProt => murderer_at_door_flat_duty_collision M hDil π hProt hNever⟩
+\end{lstlisting}
+\end{minipage}
+
+% ============================================================================
+\appendix
+\section{Complete Theorem Inventory and Reproducibility}
+\label{app:inv}
+% ============================================================================
+
+Table~\ref{tab:inv} lists all 16 verified theorems (4 in \code{Provenance.lean} + 12 in \code{CategoricalImperative.lean}). Remarkably, \textbf{12/12 domain theorems depend on zero Lean axioms} (pure constructive type theory). Reproduce via \code{python scripts/build\_snapshot.py} followed by \code{python scripts/run\_audit.py}.
+
+\begin{table}[h!]
+\centering
+\caption{Complete inventory of all 16 verified theorems (\code{0 sorry}, \code{0} custom axioms).}
+\label{tab:inv}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}l X l l@{}}
+\toprule
+\textbf{Module} & \textbf{Theorem Symbol} & \textbf{Category} & \textbf{Lean Kernel Axioms} \\
+\midrule
+Provenance & \code{quoteMatchesAt\_rejects\_empty} & Soundness & None \\
+Provenance & \code{quoteMatchesAt\_implies\_in\_bounds} & Soundness & None \\
+Provenance & \code{quoteMatchesAt\_implies\_verbatim\_slice} & Soundness & None \\
+Provenance & \code{frozenSnapshotVerified} & Verifier & \code{ofReduceBool} (isolated) \\
+\midrule
+KantCI & \code{ex2\_false\_promise\_genuine\_cc} & Verified (\code{CC}) & None \\
+KantCI & \code{ex1\_suicide\_no\_logical\_cc\_countermodel} & Countermodel & None \\
+KantCI & \code{ex1\_suicide\_repaired\_with\_teleology} & Repaired & None \\
+KantCI & \code{ex3\_talents\_passes\_cc\_fails\_cw} & Verified (\code{CW}) & None \\
+KantCI & \code{ex4\_charity\_selfish\_world\_deprives\_all\_aid} & Verified (\code{CW}) & None \\
+KantCI & \code{ful\_false\_positive\_division\_of\_labor\_countermodel} & Countermodel & None \\
+KantCI & \code{ful\_false\_negative\_gerrymandering\_countermodel} & Countermodel & None \\
+KantCI & \code{kant\_equivalence\_refuted\_both\_directions} & Refutation & None \\
+KantCI & \code{fh\_dominates\_ful\_on\_both\_classic\_bugs} & Discovery & None \\
+KantCI & \code{murderer\_at\_door\_flat\_duty\_collision} & Collision & None \\
+KantCI & \code{kant\_spinoza\_convergence\_theorem} & Convergence & None \\
+KantCI & \code{prioritized\_humanity\_resolves\_murderer\_dilemma} & Consistency & None \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

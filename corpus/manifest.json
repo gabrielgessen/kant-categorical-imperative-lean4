@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "frozenAtUtc": "2026-12-31T03:54:43Z",
+  "sources": [
+    {
+      "id": "kant_groundwork_abbott_pg5682",
+      "title": "Immanuel Kant — Fundamental Principles of the Metaphysic of Morals (Groundwork, 1785)",
+      "translator": "Thomas Kingsmill Abbott (Project Gutenberg eBook #5682, Public Domain)",
+      "url": "https://www.gutenberg.org/cache/epub/5682/pg5682.txt",
+      "sha256": "a4dfea90e9dc394871bcae6069025d16b3990f83ed5f17b5a00eef0651e84758",
+      "bytes": 199747
+    }
+  ]
+}

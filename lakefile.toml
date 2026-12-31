@@ -1,0 +1,16 @@
+name = "kant-categorical-imperative"
+version = "0.1.0"
+defaultTargets = ["KantCI"]
+
+[[input_file]]
+name = "snapshot"
+path = "data/snapshot.json"
+
+[[lean_lib]]
+name = "KantCI"
+srcDir = "lean"
+needs = ["snapshot"]
+roots = [
+  "Provenance",
+  "CategoricalImperative",
+]

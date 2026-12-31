@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "frozenAtUtc": "2026-12-31T03:54:43Z",
+  "edition": "T. K. Abbott (Project Gutenberg #5682)",
+  "sources": [
+    {
+      "id": "kant_groundwork_abbott_pg5682",
+      "title": "Immanuel Kant — Fundamental Principles of the Metaphysic of Morals (Groundwork, 1785)",
+      "translator": "Thomas Kingsmill Abbott (Project Gutenberg eBook #5682, Public Domain)",
+      "url": "https://www.gutenberg.org/cache/epub/5682/pg5682.txt",
+      "sha256": "a4dfea90e9dc394871bcae6069025d16b3990f83ed5f17b5a00eef0651e84758",
+      "bytes": 199747
+    }
+  ],
+  "claims": [
+    {
+      "id": "gw_good_will",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 1,
+      "ref": "GMS 4:393",
+      "kind": "principle",
+      "offset": 79,
+      "quote": "Nothing can possibly be conceived in the world, or even out of it, which can be called good, without qualification, except a good will.",
+      "passageText": "TRANSITION FROM THE COMMON RATIONAL KNOWLEDGE OF MORALITY TO THE PHILOSOPHICAL Nothing can possibly be conceived in the world, or even out of it, which can be called good, without qualification, except a good will. Intelligence, wit, judgement, and the other talents of the mind, however they may be named, or courage, resolution, perseverance, as qualities of temperament, are undoubtedly good and desirable in many respects; but these gifts of nature may also become extremely bad and mischievous if the will which is to make use of them, and which, therefore, constitutes what is called character, is not good. It is the same with the gifts of fortune. Power, riches, honour, even health, and the general well-being and",
+      "summary": "Opening thesis of Section I: Only a good will is good without qualification."
+    },
+    {
+      "id": "gw_ful",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:421 (FUL)",
+      "kind": "formulation",
+      "offset": 77,
+      "quote": "Act only on that maxim whereby thou canst at the same time will that it should become a universal law.",
+      "passageText": "imperative. There is therefore but one categorical imperative, namely, this: Act only on that maxim whereby thou canst at the same time will that it should become a universal law. Now if all imperatives of duty can be deduced from this one imperative as from their principle, then, although it should remain undecided what is called duty is not merely a vain notion, yet at least we shall be able to show what we understand by it and what this notion means. Since the universality of the law according to which effects are produced constitutes what is properly called nature in the most general sense (as to form), that is the existence of things so far as it is determined by general laws, the",
+      "summary": "Formula of Universal Law (FUL): First formulation of the Categorical Imperative."
+    },
+    {
+      "id": "gw_fln",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:421 (FLN)",
+      "kind": "formulation",
+      "offset": 77,
+      "quote": "Act as if the maxim of thy action were to become by thy will a universal law of nature.",
+      "passageText": "is determined by general laws, the imperative of duty may be expressed thus: Act as if the maxim of thy action were to become by thy will a universal law of nature. We will now enumerate a few duties, adopting the usual division of them into duties to ourselves and ourselves and to others, and into perfect and imperfect duties. * * It must be noted here that I reserve the division of duties for a future metaphysic of morals; so that I give it here only as an arbitrary one (in order to arrange my examples). For the rest, I understand by a perfect duty one that admits no exception in favour of inclination and then I have not merely external but also internal perfect duties.",
+      "summary": "Formula of the Law of Nature (FLN): Universalization modeled on natural law."
+    },
+    {
+      "id": "gw_perfect_duty",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:421n",
+      "kind": "definition",
+      "offset": 79,
+      "quote": "I understand by a perfect duty one that admits no exception in favour of inclination",
+      "passageText": "here only as an arbitrary one (in order to arrange my examples). For the rest, I understand by a perfect duty one that admits no exception in favour of inclination and then I have not merely external but also internal perfect duties. This is contrary to the use of the word adopted in the schools; but I do not intend to justify there, as it is all one for my purpose whether it is admitted or not. 1. A man reduced to despair by a series of misfortunes feels wearied of life, but is still so far in possession of his reason that he can ask himself whether it would not be contrary to his duty to himself to take his own life. Now he inquires whether the maxim of his action could",
+      "summary": "Definition of perfect (strict/inflexible) duty admitting no exception."
+    },
+    {
+      "id": "gw_ex1_suicide_maxim",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:422 (Ex. 1)",
+      "kind": "example",
+      "offset": 79,
+      "quote": "From self-love I adopt it as a principle to shorten my life when its longer duration is likely to bring more evil than satisfaction.",
+      "passageText": "the maxim of his action could become a universal law of nature. His maxim is: \"From self-love I adopt it as a principle to shorten my life when its longer duration is likely to bring more evil than satisfaction.\" It is asked then simply whether this principle founded on self-love can become a universal law of nature. Now we see at once that a system of nature of which it should be a law to destroy life by means of the very feeling whose special nature it is to impel to the improvement of life would contradict itself and, therefore, could not exist as a system of nature; hence that maxim cannot possibly exist as a universal law of nature and, consequently, would be wholly inconsistent with the supreme principle of all",
+      "summary": "Example 1 maxim: Suicide from self-love under hopeless suffering."
+    },
+    {
+      "id": "gw_ex1_teleology",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:422 (Ex. 1)",
+      "kind": "argument",
+      "offset": 75,
+      "quote": "a system of nature of which it should be a law to destroy life by means of the very feeling whose special nature it is to impel to the improvement of life would contradict itself",
+      "passageText": "on self-love can become a universal law of nature. Now we see at once that a system of nature of which it should be a law to destroy life by means of the very feeling whose special nature it is to impel to the improvement of life would contradict itself and, therefore, could not exist as a system of nature; hence that maxim cannot possibly exist as a universal law of nature and, consequently, would be wholly inconsistent with the supreme principle of all duty. 2. Another finds himself forced by necessity to borrow money. He knows that he will not be able to repay it, but sees also that nothing will be lent to him unless he promises stoutly to repay it in a definite time. He desires to make this promise, but he has still so much conscience as to ask himself: \"Is",
+      "summary": "Example 1 argument: Relies on teleological assumption that self-love has a single life-promoting nature."
+    },
+    {
+      "id": "gw_ex2_promise_maxim",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:422 (Ex. 2)",
+      "kind": "example",
+      "offset": 77,
+      "quote": "When I think myself in want of money, I will borrow money and promise to repay it, although I know that I never can do so.",
+      "passageText": "he resolves to do so: then the maxim of his action would be expressed thus: \"When I think myself in want of money, I will borrow money and promise to repay it, although I know that I never can do so.\" Now this principle of self-love or of one's own advantage may perhaps be consistent with my whole future welfare; but the question now is, \"Is it right?\" I change then the suggestion of self-love into a universal law, and state the question thus: \"How would it be if my maxim were a universal law?\" Then I see at once that it could never hold as a universal law of nature, but would necessarily contradict itself. For supposing it to be a universal law that everyone when he thinks himself in a difficulty should be",
+      "summary": "Example 2 maxim: Making a false promise to secure a loan."
+    },
+    {
+      "id": "gw_ex2_collapse",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:422 (Ex. 2)",
+      "kind": "argument",
+      "offset": 79,
+      "quote": "no one would consider that anything was promised to him, but would ridicule all such statements as vain pretences.",
+      "passageText": "become impossible, as well as the end that one might have in view in it, since no one would consider that anything was promised to him, but would ridicule all such statements as vain pretences. 3. A third finds in himself a talent which with the help of some culture might make him a useful man in many respects. But he finds himself in comfortable circumstances and prefers to indulge in pleasure rather than to take pains in enlarging and improving his happy natural capacities. He asks, however, whether his maxim of neglect of his natural gifts, besides agreeing with his inclination to indulgence, agrees also with what is called duty. He sees then that a system of nature could indeed subsist with such a",
+      "summary": "Example 2 argument: Universalizing false promises destroys the very institution of promising (genuine CC)."
+    },
+    {
+      "id": "gw_ex3_talents",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:423 (Ex. 3)",
+      "kind": "example",
+      "offset": 71,
+      "quote": "a system of nature could indeed subsist with such a universal law although men (like the South Sea islanders) should let their talents rest",
+      "passageText": "to indulgence, agrees also with what is called duty. He sees then that a system of nature could indeed subsist with such a universal law although men (like the South Sea islanders) should let their talents rest and resolve to devote their lives merely to idleness, amusement, and propagation of their species- in a word, to enjoyment; but he cannot possibly will that this should be a universal law of nature, or be implanted in us as such by a natural instinct. For, as a rational being, he necessarily wills that his faculties be developed, since they serve him and have been given him, for all sorts of possible purposes. 4. A fourth, who is in prosperity, while he sees that others have to contend with great wretchedness and",
+      "summary": "Example 3 (Neglecting Talents): Conceivable as a natural law (passes CC), but fails Contradiction in Will (CW)."
+    },
+    {
+      "id": "gw_ex4_charity_cc",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:423 (Ex. 4)",
+      "kind": "example",
+      "offset": 79,
+      "quote": "although it is possible that a universal law of nature might exist in accordance with that maxim, it is impossible to will that such a principle should have the universal validity of a law of nature.",
+      "passageText": "cheats when he can, betrays the rights of men, or otherwise violates them. But although it is possible that a universal law of nature might exist in accordance with that maxim, it is impossible to will that such a principle should have the universal validity of a law of nature. For a will which resolved this would contradict itself, inasmuch as many cases might occur in which one would have need of the love and sympathy of others, and in which, by such a law of nature, sprung from his own will, he would deprive himself of all hope of the aid he desires. These are a few of the many actual duties, or at least what we regard as such, which obviously fall into two classes on the one principle that we have laid down. We must be able to will that a maxim of our action should be a universal",
+      "summary": "Example 4 (Refusing Charity): Conceivable (passes CC), but fails CW under finite human vulnerability."
+    },
+    {
+      "id": "gw_ex4_vulnerability",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:423 (Ex. 4)",
+      "kind": "argument",
+      "offset": 79,
+      "quote": "many cases might occur in which one would have need of the love and sympathy of others",
+      "passageText": "of nature. For a will which resolved this would contradict itself, inasmuch as many cases might occur in which one would have need of the love and sympathy of others, and in which, by such a law of nature, sprung from his own will, he would deprive himself of all hope of the aid he desires. These are a few of the many actual duties, or at least what we regard as such, which obviously fall into two classes on the one principle that we have laid down. We must be able to will that a maxim of our action should be a universal law. This is the canon of the moral appreciation of the action generally. Some actions are of such a character that their maxim cannot without contradiction",
+      "summary": "Example 4 hidden vulnerability premise: Finite rational beings necessarily need aid in distress."
+    },
+    {
+      "id": "gw_cc_cw",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:424",
+      "kind": "definition",
+      "offset": 74,
+      "quote": "Some actions are of such a character that their maxim cannot without contradiction be even conceived as a universal law of nature",
+      "passageText": "law. This is the canon of the moral appreciation of the action generally. Some actions are of such a character that their maxim cannot without contradiction be even conceived as a universal law of nature, far from it being possible that we should will that it should be so. In others this intrinsic impossibility is not found, but still it is impossible to will that their maxim should be raised to the universality of a law of nature, since such a will would contradict itself It is easily seen that the former violate strict or rigorous (inflexible) duty; the latter only laxer (meritorious) duty. Thus it has been completely shown how all duties depend as regards the nature of the obligation (not the object of the",
+      "summary": "Explicit distinction between Contradiction in Conception (CC, perfect duty) and Contradiction in Will (CW, imperfect duty)."
+    },
+    {
+      "id": "gw_fh",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:429 (FH)",
+      "kind": "formulation",
+      "offset": 75,
+      "quote": "So act as to treat humanity, whether in thine own person or in that of any other, in every case as an end withal, never as means only.",
+      "passageText": "of being deduced. Accordingly the practical imperative will be as follows: So act as to treat humanity, whether in thine own person or in that of any other, in every case as an end withal, never as means only. We will now inquire whether this can be practically carried out. * This proposition is here stated as a postulate. The ground of it will be found in the concluding section. To abide by the previous examples: Firstly, under the head of necessary duty to oneself: He who contemplates suicide should ask himself whether his action can be consistent with the idea of humanity as an end in itself. If he destroys himself in order to escape from painful circumstances, he uses a person merely as a mean to maintain a",
+      "summary": "Formula of Humanity (FH): Second formulation of the Categorical Imperative."
+    },
+    {
+      "id": "gw_fh_assent",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:429-430",
+      "kind": "argument",
+      "offset": 79,
+      "quote": "he whom I propose by such a promise to use for my own purposes cannot possibly assent to my mode of acting towards him and, therefore, cannot himself contain the end of this action.",
+      "passageText": "a mean, without the latter containing at the same time the end in himself. For he whom I propose by such a promise to use for my own purposes cannot possibly assent to my mode of acting towards him and, therefore, cannot himself contain the end of this action. This violation of the principle of humanity in other men is more obvious if we take in examples of attacks on the freedom and property of others. For then it is clear that he who transgresses the rights of men intends to use the person of others merely as a means, without considering that as rational beings they ought always to be esteemed also as ends, that is, as beings who must be capable of containing in themselves the end of the very same action. * * Let it not be thought that the common \"quod tibi non vis",
+      "summary": "FH criterion of possible rational assent applied to deceptive promises."
+    },
+    {
+      "id": "gw_autonomy",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:433",
+      "kind": "formulation",
+      "offset": 77,
+      "quote": "the principle of autonomy of the will, in contrast with every other which I accordingly reckon as heteronomy.",
+      "passageText": "by any means be capable of being a moral command. I will therefore call this the principle of autonomy of the will, in contrast with every other which I accordingly reckon as heteronomy. The conception of the will of every rational being as one which must consider itself as giving in all the maxims of its will universal laws, so as to judge itself and its actions from this point of view- this conception leads to another which depends on it and is very fruitful, namely that of a kingdom of ends. By a kingdom I understand the union of different rational beings in a system by common laws. Now since it is by laws that ends are determined as regards their universal validity, hence, if we abstract from",
+      "summary": "Third formulation: Autonomy of the rational will as universal legislator."
+    },
+    {
+      "id": "gw_kingdom",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:433",
+      "kind": "definition",
+      "offset": 76,
+      "quote": "By a kingdom I understand the union of different rational beings in a system by common laws.",
+      "passageText": "which depends on it and is very fruitful, namely that of a kingdom of ends. By a kingdom I understand the union of different rational beings in a system by common laws. Now since it is by laws that ends are determined as regards their universal validity, hence, if we abstract from the personal differences of rational beings and likewise from all the content of their private ends, we shall be able to conceive all ends combined in a systematic whole (including both rational beings as ends in themselves, and also the special ends which each may propose to himself), that is to say, we can conceive a kingdom of ends, which on the preceding principles is possible. For all rational",
+      "summary": "Kingdom of Ends: Systematic union of rational beings under common laws."
+    },
+    {
+      "id": "gw_equivalence",
+      "module": "CategoricalImperative",
+      "sourceId": "kant_groundwork_abbott_pg5682",
+      "sectionNum": 2,
+      "ref": "GMS 4:436",
+      "kind": "thesis",
+      "offset": 72,
+      "quote": "The three modes of presenting the principle of morality that have been adduced are at bottom only so many formulae of the very same law, and each of itself involves the other two.",
+      "passageText": "then is the basis of the dignity of human and of every rational nature. The three modes of presenting the principle of morality that have been adduced are at bottom only so many formulae of the very same law, and each of itself involves the other two. There is, however, a difference in them, but it is rather subjectively than objectively practical, intended namely to bring an idea of the reason nearer to intuition (by means of a certain analogy) and thereby nearer to feeling. All maxims, in fact, have: 1. A form, consisting in universality; and in this view the formula of the moral imperative is expressed thus, that the maxims must be so chosen as if they were to serve as universal laws of nature. 2. A matter, namely, an end, and here the formula says that the",
+      "summary": "Kant's Equivalence Claim: FUL, FH, and Autonomy/Kingdom of Ends are allegedly logically equivalent."
+    }
+  ]
+}
