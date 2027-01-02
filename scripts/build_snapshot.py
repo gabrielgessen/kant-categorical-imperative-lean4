@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORPUS_PATH = ROOT / "corpus" / "kant_groundwork_abbott_pg5682.txt"
@@ -17,6 +18,25 @@ SOURCE_ID = "kant_groundwork_abbott_pg5682"
 
 def normalize_ws(s: str) -> str:
     return " ".join(s.replace("\r\n", "\n").split())
+
+
+def find_raw_span(raw_corpus: str, quote: str) -> tuple[int, int]:
+    """Locate the exact 0-based [rawCharStart, rawCharEnd) span in raw_corpus whose
+    whitespace-normalized text equals `quote` verbatim."""
+    tokens = quote.split()
+    if not tokens:
+        raise ValueError("Empty quote is not allowed")
+    pattern = r"\s+".join(re.escape(tok) for tok in tokens)
+    matches = list(re.finditer(pattern, raw_corpus))
+    if not matches:
+        raise ValueError(f"Quote not found in raw corpus: {quote!r}")
+    if len(matches) > 1:
+        raise ValueError(f"Quote matched {len(matches)} times in raw corpus (ambiguous): {quote!r}")
+    m = matches[0]
+    raw_start, raw_end = m.start(), m.end()
+    if normalize_ws(raw_corpus[raw_start:raw_end]) != quote:
+        raise ValueError(f"Raw span normalization mismatch for {quote!r}")
+    return raw_start, raw_end
 
 
 def extract_window(norm_text: str, anchor: str, before: int = 80, after: int = 520) -> tuple[str, int]:
@@ -44,7 +64,8 @@ def extract_window(norm_text: str, anchor: str, before: int = 80, after: int = 5
 def main() -> None:
     raw_bytes = CORPUS_PATH.read_bytes()
     sha256 = hashlib.sha256(raw_bytes).hexdigest()
-    norm = normalize_ws(raw_bytes.decode("utf-8-sig"))
+    raw_corpus = raw_bytes.decode("utf-8-sig")
+    norm = normalize_ws(raw_corpus)
     frozen_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     # (id, sectionNum, ref, kind, verbatim_quote, summary)
@@ -104,6 +125,7 @@ def main() -> None:
 
     claims = []
     for cid, sec, ref, kind, quote, summary in specs:
+        raw_start, raw_end = find_raw_span(raw_corpus, quote)
         passage, offset = extract_window(norm, quote)
         claims.append({
             "id": cid,
@@ -112,6 +134,8 @@ def main() -> None:
             "sectionNum": sec,
             "ref": ref,
             "kind": kind,
+            "rawCharStart": raw_start,
+            "rawCharEnd": raw_end,
             "offset": offset,
             "quote": quote,
             "passageText": passage,
@@ -141,7 +165,7 @@ def main() -> None:
         }, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    print(f"WROTE {len(claims)} verbatim Groundwork claims to {SNAPSHOT_PATH} (SHA256={sha256})")
+    print(f"WROTE {len(claims)} verbatim Groundwork claims with exact rawCharStart/rawCharEnd spans to {SNAPSHOT_PATH} (SHA256={sha256})")
 
 
 if __name__ == "__main__":

@@ -4,21 +4,27 @@
   plus the 1797 Murderer-at-the-Door Dilemma & Spinoza E4P72 Cross-Comparison).
 
   Sections:
-    1. Unified Moral Universe for Formula of Universal Law (FUL: CC & CW) and Formula of Humanity (FH).
+    1. Operational `MaximGame` for Formula of Universal Law (FUL: CC & CW) and Formula of Humanity (FH),
+       where `InstSurvives`, `AgentCanWill`, `AssentPossible`, `PassesCC`, `PassesCW`, `PassesFUL`,
+       and `PassesFH` are computed definitions derived from universalized policy profiles `Policy m`.
     2. Kant's Four Groundwork Examples (GMS 4:422–423):
        - Ex. 1 (Suicide from self-love): Finite countermodel showing NO logical CC without a hidden
-         teleological single-purpose axiom; repaired proof with `SingleTelosAxiom`.
+         teleological single-purpose axiom (`SingleTelosAxiom`), proving `¬ SingleTelosAxiom B`;
+         repaired proof with `SingleTelosAxiom`.
        - Ex. 2 (False promise): Pure-kernel proof of a GENUINE Contradiction in Conception (CC)!
-       - Ex. 3 (Neglecting talents): Conceivable (passes CC), fails Contradiction in Will (CW) under
-         Kant's Rational Means Axiom.
-       - Ex. 4 (Refusing charity): Conceivable (passes CC), fails CW under Finite Human Vulnerability.
-    3. Two Classic Structural Bugs in FUL (Proven by Concrete Finite Countermodels):
-       - Bug #1 (False Positives): Voluntary division of labor ("buy bread, never bake") triggers a
-         literal CC under FUL despite passing FH!
-       - Bug #2 (False Negatives / Gerrymandering): An index-restricted false-promise maxim leaves
-         the majority honest, passes FUL (both CC and CW), yet violates FH!
+       - Ex. 3 (Neglecting talents): Wired directly to `TalentWorld.toMaximGame` — universal idleness
+         passes CC (species subsists), yet fails CW (zero skill supply for arbitrary rational ends).
+       - Ex. 4 (Refusing charity): Wired directly to `CharityWorld.FiniteVulnerability` (`NeedsAid`) —
+         every agent faces a distress state where they need aid and receive none under selfishness.
+    3. Two Classic Structural Bugs in FUL (Proven by Concrete Operational `MaximGame` Countermodels):
+       - Bug #1 (False Positives): `DivisionOfLaborWorld.toMaximGame` ("buy bread, never bake")
+         triggers a literal CC under FUL (zero bakers) despite passing FH (voluntary mutual assent).
+       - Bug #2 (False Negatives / Gerrymandering): 3-agent `GerrymanderWorld.toMaximGame` where an
+         index-restricted false-promise maxim leaves the majority honest, passes FUL (both CC and CW),
+         yet deceives a lender and violates FH!
     4. Refutation of Kant's Equivalence Claim (GMS 4:436: `FUL <-> FH` fails in BOTH directions!)
-       and proof that FH (Possible Rational Assent) avoids both FUL bugs simultaneously.
+       and proof that FH avoids both FUL bugs simultaneously in `CombinedSocialGame` (built directly
+       from `DivisionOfLaborWorld` and `GerrymanderWorld`).
     5. The Murderer at the Door (1797) & The Kant–Spinoza Convergence Theorem:
        - Proves a literal `False` duty collision under flat unconditional FH (aggressor's consent vs.
          innocent victim's life).
@@ -26,36 +32,76 @@
          opposite foundations because BOTH rely on `ContextBlindRule`.
        - Exhibits a consistent Prioritized Humanity Ethics model resolving the dilemma cleanly.
 
-  Zero `sorry`, zero custom axioms, zero `native_decide`.
+  Zero `sorry`, zero custom axioms, zero `native_decide`, and zero Lean kernel axioms (pure constructive type theory).
 -/
 
 namespace KantCI.CategoricalImperative
 
 -- ============================================================================
--- 1. Core Unified Moral Universe (FUL: CC & CW, and FH: Possible Rational Assent)
+-- 1. Operational `MaximGame` (FUL: CC & CW, and FH: Possible Rational Assent)
 -- ============================================================================
 
-structure MoralUniverse where
+/-- Operational multi-agent model of Kant's Categorical Imperative.
+    Rather than treating `PassesCC`, `PassesCW`, and `PassesFH` as unconstrained fields,
+    each `MaximGame` specifies an `Agent` population, an `Action` space, a `Maxim` space,
+    a universalization `Policy` mapping (`Maxim → Agent → Action`), and operational predicates
+    over universalized policy profiles from which `InstSurvives`, `AgentCanWill`,
+    `AssentPossible`, `PassesCC`, `PassesCW`, `PassesFUL`, and `PassesFH` are computed. -/
+structure MaximGame where
+  Agent : Type
+  Action : Type
   Maxim : Type
-  /-- No Contradiction in Conception (CC): maxim's intended end remains achievable when universalized. -/
-  PassesCC : Maxim → Prop
-  /-- No Contradiction in Will (CW): rational agency's necessary ends remain satisfiable when universalized. -/
-  PassesCW : Maxim → Prop
-  /-- Formula of Humanity (FH, GMS 4:429–430): every affected rational agent can possibly assent
-      to the mode of action (treated as an end, never merely as a means). -/
-  PassesFH : Maxim → Prop
+  /-- Universalization operator: when every agent adopts maxim `m` as a universal law,
+      the resulting social policy profile is `Policy m : Agent → Action`. -/
+  Policy : Maxim → (Agent → Action)
+  /-- Operational institutional feasibility: whether the maxim's intended end remains
+      achievable under a social policy profile `π` (evaluated at `Policy m` for CC). -/
+  EndAchievableUnder : Maxim → (Agent → Action) → Prop
+  /-- Operational rational-means / vulnerability feasibility: whether rational agents can
+      rationally will the universalized means available under `π` (evaluated at `Policy m` for CW). -/
+  RationalMeansUnder : (Agent → Action) → Prop
+  /-- Operational Formula of Humanity criterion (GMS 4:429–430): whether affected rational
+      agent `ag` can rationally assent to policy profile `π` without coercion or deception. -/
+  AgentCanAssent : (Agent → Action) → Agent → Prop
 
-namespace MoralUniverse
+namespace MaximGame
+
+/-- Universalized institutional feasibility (`InstSurvives : Maxim → Prop`):
+    computed by evaluating `EndAchievableUnder` on the universalized profile `G.Policy m`. -/
+def InstSurvives (G : MaximGame) (m : G.Maxim) : Prop :=
+  G.EndAchievableUnder m (G.Policy m)
+
+/-- Universalized rational willing (`AgentCanWill : Maxim → Prop`):
+    computed by evaluating `RationalMeansUnder` on the universalized profile `G.Policy m`. -/
+def AgentCanWill (G : MaximGame) (m : G.Maxim) : Prop :=
+  G.RationalMeansUnder (G.Policy m)
+
+/-- Possible rational assent (`AssentPossible : Maxim → Prop`, Kant's FH):
+    computed by quantifying `AgentCanAssent` across ALL affected rational agents under `G.Policy m`. -/
+def AssentPossible (G : MaximGame) (m : G.Maxim) : Prop :=
+  ∀ ag : G.Agent, G.AgentCanAssent (G.Policy m) ag
+
+/-- No Contradiction in Conception (CC, GMS 4:424): universalizing `m` preserves its institution. -/
+def PassesCC (G : MaximGame) (m : G.Maxim) : Prop :=
+  G.InstSurvives m
+
+/-- No Contradiction in Will (CW, GMS 4:424): rational agency can will the universalized means. -/
+def PassesCW (G : MaximGame) (m : G.Maxim) : Prop :=
+  G.AgentCanWill m
 
 /-- Formula of Universal Law (FUL, GMS 4:421): requires passing both CC (perfect duty) and CW (imperfect duty). -/
-def PassesFUL (U : MoralUniverse) (m : U.Maxim) : Prop :=
-  U.PassesCC m ∧ U.PassesCW m
+def PassesFUL (G : MaximGame) (m : G.Maxim) : Prop :=
+  G.PassesCC m ∧ G.PassesCW m
+
+/-- Formula of Humanity (FH, GMS 4:429–430): every affected rational agent can rationally assent. -/
+def PassesFH (G : MaximGame) (m : G.Maxim) : Prop :=
+  G.AssentPossible m
 
 /-- Kant's Equivalence Claim (GMS 4:436): FUL and FH pick out the exact same permissible maxims. -/
-def FormulationsEquivalent (U : MoralUniverse) : Prop :=
-  ∀ m, U.PassesFUL m ↔ U.PassesFH m
+def FormulationsEquivalent (G : MaximGame) : Prop :=
+  ∀ m, G.PassesFUL m ↔ G.PassesFH m
 
-end MoralUniverse
+end MaximGame
 
 -- ============================================================================
 -- 2. Kant's Four Groundwork Examples (GMS 4:422–423)
@@ -65,11 +111,10 @@ end MoralUniverse
 -- EXAMPLE 2 (GMS 4:422): False Promise — GENUINE CONTRADICTION IN CONCEPTION!
 -- ----------------------------------------------------------------------------
 
-/-- Explicit institutional mechanics for borrowing money via promises. -/
+/-- Explicit institutional mechanics for borrowing money via promises.
+    Action: `true` = make a false promise when in need; `false` = keep promises. -/
 structure PromisingWorld where
   Agent : Type
-  /-- Action: `true` = make a false promise when in need; `false` = keep promises. -/
-  Policy := Agent → Bool
   /-- Creditors lend ONLY if everyone (universal law) keeps promises rather than making false promises. -/
   CreditorsLend : (Agent → Bool) → Prop
   creditors_require_honesty : ∀ π, CreditorsLend π → ∀ ag, π ag = false
@@ -113,12 +158,15 @@ def SingleTelosAxiom (B : BiologicalLaw) : Prop :=
 /-- EXAMPLE 1 GAP COUNTERMODEL (0 axioms):
     Without Kant's hidden teleological axiom, the suicide-from-self-love maxim ("preserve life
     when pleasure ≥ pain; shorten life when pain > pleasure") is a completely consistent,
-    well-defined deterministic law of nature (no logical Contradiction in Conception!). -/
+    state-complete biological law (every state maps cleanly to either life-preservation or
+    life-destruction, never both by `B.disjoint_life`) that refutes `SingleTelosAxiom`
+    (`¬ SingleTelosAxiom B`), proving there is NO logical Contradiction in Conception! -/
 theorem ex1_suicide_no_logical_cc_countermodel :
     ∃ B : BiologicalLaw,
       (∃ s_good, B.IsLifePreserving (B.law s_good)) ∧
       (∃ s_despair, B.IsLifeDestroying (B.law s_despair)) ∧
-      (∀ s, ∃ a, B.law s = a ∧ ∀ a', B.law s = a' → a' = a) := by
+      (∀ s, B.IsLifePreserving (B.law s) ∨ B.IsLifeDestroying (B.law s)) ∧
+      ¬ SingleTelosAxiom B := by
   -- State: false = pleasant life, true = hopeless suffering
   -- Action: false = continue living, true = shorten life
   let B : BiologicalLaw := {
@@ -129,7 +177,13 @@ theorem ex1_suicide_no_logical_cc_countermodel :
     disjoint_life := fun a ⟨h1, h2⟩ => by rw [h1] at h2; cases h2
     law := fun s => s
   }
-  refine ⟨B, ⟨false, rfl⟩, ⟨true, rfl⟩, fun s => ⟨s, rfl, fun _ h => h.symm⟩⟩
+  refine ⟨B, ⟨false, rfl⟩, ⟨true, rfl⟩, ?_, ?_⟩
+  · intro s
+    cases s
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · intro hTelos
+    exact hTelos ⟨false, rfl⟩ true rfl
 
 /-- EXAMPLE 1 REPAIRED (0 axioms):
     Adding Kant's explicit `SingleTelosAxiom` DOES yield a formal contradiction (`False`) whenever
@@ -145,27 +199,50 @@ theorem ex1_suicide_repaired_with_teleology (B : BiologicalLaw) (hTelos : Single
 -- EXAMPLE 3 (GMS 4:423): Neglecting Talents — PASSES CC, FAILS CW!
 -- ----------------------------------------------------------------------------
 
-/-- World model for Example 3 (South Sea Islanders — leisure vs. cultivating talents). -/
+/-- World model for Example 3 (South Sea Islanders — leisure vs. cultivating talents).
+    Action: `false` = cultivate talents, `true` = let talents rust in idleness. -/
 structure TalentWorld where
-  SpeciesSubsists : Bool → Prop        -- true = idle maxim, false = develop talents
-  CapacitiesAvailable : Bool → Prop    -- whether rational faculties are developed for arbitrary ends
-  /-- Kant's Rational Means Axiom: a rational being necessarily wills developed faculties. -/
-  RationalWillRequiresCapacities : ∀ m, (SpeciesSubsists m ∧ CapacitiesAvailable m) → Prop
+  Agent : Type
+  /-- Universalized biological subsistence: a system of nature can subsist even under idleness (GMS 4:423). -/
+  SpeciesSubsists : (Agent → Bool) → Prop
+  subsists_always : ∀ π, SpeciesSubsists π
+  /-- Developed rational capacities are available across society iff at least one agent cultivates talents. -/
+  SkillSupplyExists : (Agent → Bool) → Prop
+  skill_requires_cultivation : ∀ π, SkillSupplyExists π ↔ ∃ ag, π ag = false
+
+/-- Operational `MaximGame` induced by a `TalentWorld`.
+    Maxim `m : Bool` (`false` = cultivate talents, `true` = neglect talents) universalizes to
+    `Policy m := fun _ => m`.
+    - `PassesCC`: universalized species subsistence (`SpeciesSubsists`).
+    - `PassesCW`: Kant's Rational Means Axiom (`SkillSupplyExists` for arbitrary rational ends).
+    - `PassesFH`: respecting rational agency in every person (`π ag = false`). -/
+def TalentWorld.toMaximGame (W : TalentWorld) : MaximGame where
+  Agent := W.Agent
+  Action := Bool
+  Maxim := Bool
+  Policy := fun m _ => m
+  EndAchievableUnder := fun _ π => W.SpeciesSubsists π
+  RationalMeansUnder := fun π => W.SkillSupplyExists π
+  AgentCanAssent := fun π ag => π ag = false
 
 /-- EXAMPLE 3 VERIFIED (0 axioms):
-    Universalizing idleness (`idle = true`) is logically conceivable (`SpeciesSubsists true`, passes CC),
-    yet fails Contradiction in Will (`¬ CapacitiesAvailable true`, fails CW). -/
-theorem ex3_talents_passes_cc_fails_cw :
-    ∃ U : MoralUniverse, ∃ m_idle : U.Maxim,
-      U.PassesCC m_idle ∧ ¬ U.PassesCW m_idle ∧ ¬ U.PassesFUL m_idle := by
-  -- Maxim: Bool (true = neglect talents, false = cultivate talents)
-  let U : MoralUniverse := {
-    Maxim := Bool
-    PassesCC := fun _ => True          -- both idle & diligent worlds are logically conceivable
-    PassesCW := fun m => m = false     -- rational will necessarily wills developed capacities
-    PassesFH := fun m => m = false     -- respecting humanity in oneself requires developing rational agency
-  }
-  exact ⟨U, true, trivial, (fun h => by cases h), (fun ⟨_, hcw⟩ => by cases hcw)⟩
+    Wired directly to `TalentWorld.toMaximGame`: for ANY `TalentWorld` `W` with any agent `ag0`,
+    cultivating talents (`false`) passes `FUL`, while universalizing idleness (`true`) is logically
+    conceivable (`PassesCC`, since `SpeciesSubsists` holds), yet fails Contradiction in Will
+    (`¬ PassesCW`, because zero agents cultivate skills, leaving `SkillSupplyExists` empty)
+    and therefore fails `FUL`! -/
+theorem ex3_talents_passes_cc_fails_cw (W : TalentWorld) (ag0 : W.Agent) :
+    let G := W.toMaximGame
+    G.PassesFUL false ∧ G.PassesCC true ∧ ¬ G.PassesCW true ∧ ¬ G.PassesFUL true := by
+  refine ⟨⟨W.subsists_always (fun _ => false),
+           (W.skill_requires_cultivation (fun _ => false)).mpr ⟨ag0, rfl⟩⟩,
+          W.subsists_always (fun _ => true), ?_, ?_⟩
+  · intro hCW
+    rcases (W.skill_requires_cultivation (fun _ => true)).mp hCW with ⟨_, hFalse⟩
+    cases hFalse
+  · intro ⟨_, hCW⟩
+    rcases (W.skill_requires_cultivation (fun _ => true)).mp hCW with ⟨_, hFalse⟩
+    cases hFalse
 
 -- ----------------------------------------------------------------------------
 -- EXAMPLE 4 (GMS 4:423): Refusing Charity — PASSES CC, FAILS CW UNDER VULNERABILITY!
@@ -175,105 +252,175 @@ theorem ex3_talents_passes_cc_fails_cw :
 structure CharityWorld where
   Agent : Type
   State : Type
+  /-- Distress predicate: agent `ag` genuinely needs external aid in state `s`. -/
+  NeedsAid : Agent → State → Prop
   /-- Policy `π`: `true` = helps others in distress; `false` = refuses all aid. -/
   ReceivesAidWhenNeeded : (Agent → Bool) → Agent → State → Prop
   aid_requires_helper : ∀ π ag s, ReceivesAidWhenNeeded π ag s → ∃ other, π other = true
   /-- Hidden Vulnerability Premise (GMS 4:423): every finite agent faces a distress state needing aid. -/
-  FiniteVulnerability : ∀ _ : Agent, ∃ _ : State, True
+  FiniteVulnerability : ∀ ag : Agent, ∃ s : State, NeedsAid ag s
 
 /-- EXAMPLE 4 VERIFIED (0 axioms):
-    1. A universal non-beneficence world (`π_selfish := fun _ => false`) is logically conceivable (no CC).
-    2. Yet for ANY agent `ag` in distress state `s`, universal non-beneficence guarantees
-       `¬ ReceivesAidWhenNeeded π_selfish ag s`, creating a Contradiction in Will (CW) whenever
-       a rational agent wills to receive aid in distress! -/
-theorem ex4_charity_selfish_world_deprives_all_aid (W : CharityWorld) (ag : W.Agent) (s : W.State) :
-    ¬ W.ReceivesAidWhenNeeded (fun _ => false) ag s := by
+    Wired directly to `CharityWorld.FiniteVulnerability`:
+    1. Every finite agent `ag` has a distress state `s` where `W.NeedsAid ag s` holds.
+    2. Under universal non-beneficence (`π_selfish := fun _ => false`), `¬ W.ReceivesAidWhenNeeded π_selfish ag s`
+       holds in that exact distress state — creating a Contradiction in Will (CW) whenever a rational
+       agent wills to receive aid when in need! -/
+theorem ex4_charity_selfish_world_deprives_all_aid (W : CharityWorld) (ag : W.Agent) :
+    ∃ s : W.State, W.NeedsAid ag s ∧ ¬ W.ReceivesAidWhenNeeded (fun _ => false) ag s := by
+  rcases W.FiniteVulnerability ag with ⟨s, hNeeds⟩
+  refine ⟨s, hNeeds, ?_⟩
   intro hAid
   rcases W.aid_requires_helper (fun _ => false) ag s hAid with ⟨_, hTrue⟩
   cases hTrue
 
 -- ============================================================================
--- 3. Two Classic Structural Bugs in FUL (Concrete Finite Countermodels!)
+-- 3. Two Classic Structural Bugs in FUL (Operational `MaximGame` Countermodels!)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
 -- FUL BUG #1: FALSE POSITIVES (Innocent Coordination / Division-of-Labor Maxims)
 -- ----------------------------------------------------------------------------
 
+/-- Concrete action space for voluntary division of labor in a bakery market. -/
+inductive BakeryAction where
+  | bake : BakeryAction
+  | buyBread : BakeryAction
+
 /-- Concrete Division-of-Labor World:
-    Maxim `m_buyOnly` = "Buy bread from a baker; never bake bread myself."
-    Action: `false` = Bake bread, `true` = Buy bread (never bake). -/
+    Maxim `BakeryAction.buyBread` = "Buy bread from a baker; never bake bread myself."
+    Maxim `BakeryAction.bake`     = "Bake bread." -/
 structure DivisionOfLaborWorld where
   Agent : Type
-  /-- Bread is available to buy iff at least one agent bakes bread. -/
-  BreadAvailableToBuy : (Agent → Bool) → Prop
-  bread_needs_baker : ∀ π, BreadAvailableToBuy π ↔ ∃ ag, π ag = false
-  /-- Voluntary market exchange has full rational consent of both buyer and baker (passes FH!). -/
-  VoluntaryConsent : Bool → Prop
-  buying_is_voluntary : VoluntaryConsent true
+  /-- Bread is available to buy under policy `π` iff at least one agent bakes bread. -/
+  BreadAvailableToBuy : (Agent → BakeryAction) → Prop
+  bread_needs_baker : ∀ π, BreadAvailableToBuy π ↔ ∃ ag, π ag = BakeryAction.bake
+  /-- Voluntary market exchange has full rational consent of every participant (passes FH!). -/
+  VoluntaryConsent : (Agent → BakeryAction) → Agent → Prop
+  trade_is_voluntary : ∀ π ag, VoluntaryConsent π ag
+
+/-- Operational `MaximGame` induced by a `DivisionOfLaborWorld`.
+    Universalizing maxim `m` sets every agent's action to `m` (`Policy m := fun _ => m`).
+    - `PassesCC`: baking always achieves its end; buying bread succeeds iff `BreadAvailableToBuy π`.
+    - `PassesCW`: bread remains available under `π`.
+    - `PassesFH`: every participant gives voluntary rational consent (`VoluntaryConsent`). -/
+def DivisionOfLaborWorld.toMaximGame (W : DivisionOfLaborWorld) : MaximGame where
+  Agent := W.Agent
+  Action := BakeryAction
+  Maxim := BakeryAction
+  Policy := fun m _ => m
+  EndAchievableUnder := fun m π =>
+    match m with
+    | BakeryAction.bake => True
+    | BakeryAction.buyBread => W.BreadAvailableToBuy π
+  RationalMeansUnder := fun π => W.BreadAvailableToBuy π
+  AgentCanAssent := W.VoluntaryConsent
+
+/-- Concrete 2-agent `DivisionOfLaborWorld` instance (`Bool`). -/
+def twoAgentBakeryWorld : DivisionOfLaborWorld where
+  Agent := Bool
+  BreadAvailableToBuy := fun π => ∃ ag : Bool, π ag = BakeryAction.bake
+  bread_needs_baker := fun _ => Iff.rfl
+  VoluntaryConsent := fun _ _ => True
+  trade_is_voluntary := fun _ _ => trivial
 
 /-- FUL BUG #1 — FALSE POSITIVE COUNTERMODEL (0 axioms):
-    Universalizing the completely innocent maxim "Buy bread, never bake" (`fun _ => true`)
-    makes `BreadAvailableToBuy` literally `False` (triggers a Contradiction in Conception under FUL!),
-    even though buying bread voluntarily from willing bakers 100% satisfies the Formula of Humanity (FH)! -/
+    Wired directly to `DivisionOfLaborWorld.toMaximGame`:
+    Universalizing the completely innocent maxim `BakeryAction.buyBread` ("Buy bread, never bake")
+    leaves zero bakers, making `BreadAvailableToBuy` literally `False` (triggering a Contradiction
+    in Conception `¬ PassesCC` and `¬ PassesFUL`), even though buying bread voluntarily from willing
+    bakers 100% satisfies the Formula of Humanity (`PassesFH`)! -/
 theorem ful_false_positive_division_of_labor_countermodel :
-    ∃ U : MoralUniverse, ∃ m_buyOnly : U.Maxim,
-      ¬ U.PassesCC m_buyOnly ∧ ¬ U.PassesFUL m_buyOnly ∧ U.PassesFH m_buyOnly := by
-  -- 2 agents (`Bool`); Maxim is a Bool policy: `false` = Bake, `true` = Buy-only.
-  -- Universalizing maxim `m` assigns action `m` to every agent.
-  let breadAvailable : Bool → Prop := fun m => ∃ _ : Bool, m = false
-  let U : MoralUniverse := {
-    Maxim := Bool
-    -- Buy-only achieves its end ("buy bread") only if bread is available when universalized!
-    PassesCC := fun m => if m = true then breadAvailable m else True
-    PassesCW := fun m => if m = true then breadAvailable m else True
-    -- Voluntary commerce respects rational consent of all participants (no coercion/deception)
-    PassesFH := fun _ => True
-  }
-  refine ⟨U, true, ?_, ?_, trivial⟩
+    ∃ W : DivisionOfLaborWorld, ∃ m_buyOnly : W.toMaximGame.Maxim,
+      ¬ W.toMaximGame.PassesCC m_buyOnly ∧
+      ¬ W.toMaximGame.PassesFUL m_buyOnly ∧
+      W.toMaximGame.PassesFH m_buyOnly := by
+  refine ⟨twoAgentBakeryWorld, BakeryAction.buyBread, ?_, ?_, ?_⟩
   · intro hCC
-    rcases hCC with ⟨_, hEq⟩
+    rcases (twoAgentBakeryWorld.bread_needs_baker (fun _ => BakeryAction.buyBread)).mp hCC with ⟨_, hEq⟩
     cases hEq
   · intro ⟨hCC, _⟩
-    rcases hCC with ⟨_, hEq⟩
+    rcases (twoAgentBakeryWorld.bread_needs_baker (fun _ => BakeryAction.buyBread)).mp hCC with ⟨_, hEq⟩
     cases hEq
+  · intro ag
+    exact twoAgentBakeryWorld.trade_is_voluntary (fun _ => BakeryAction.buyBread) ag
 
 -- ----------------------------------------------------------------------------
 -- FUL BUG #2: FALSE NEGATIVES (Over-Tailoring / Gerrymandering Maxims)
 -- ----------------------------------------------------------------------------
 
+/-- Concrete action space for the 3-agent promising institution. -/
+inductive PromiseAction where
+  | keepPromise : PromiseAction
+  | falsePromise : PromiseAction
+
+/-- Canonical agent indices in `Fin 3 = {0, 1, 2}` constructed purely from `Nat.le`
+    constructors (zero axioms). -/
+def gerryAgent0 : Fin 3 := ⟨0, Nat.zero_lt_succ 2⟩
+def gerryAgent1 : Fin 3 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩
+def gerryAgent2 : Fin 3 := ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))⟩
+
+/-- Concrete 3-agent Gerrymandering World (`Fin 3 = {0, 1, 2}`):
+    The promising institution survives whenever a strict majority (agents 1 and 2) keep promises,
+    while Formula of Humanity requires that NO agent uses deception (`π ag = keepPromise`). -/
+structure GerrymanderWorld where
+  /-- Institution survives under policy `π` iff agents 1 and 2 keep promises. -/
+  InstitutionSurvives : (Fin 3 → PromiseAction) → Prop
+  majority_keeps_institution :
+    ∀ π, InstitutionSurvives π ↔
+      (π gerryAgent1 = PromiseAction.keepPromise ∧
+       π gerryAgent2 = PromiseAction.keepPromise)
+  /-- Rational assent at agent `ag` requires no deception at `ag`. -/
+  NoDeceptionAt : (Fin 3 → PromiseAction) → Fin 3 → Prop
+  no_deception_iff : ∀ π ag, NoDeceptionAt π ag ↔ π ag = PromiseAction.keepPromise
+
+/-- Operational `MaximGame` induced by a 3-agent `GerrymanderWorld`.
+    Each maxim is a conditional rule `Fin 3 → PromiseAction` adopted universally (`Policy m := m`). -/
+def GerrymanderWorld.toMaximGame (W : GerrymanderWorld) : MaximGame where
+  Agent := Fin 3
+  Action := PromiseAction
+  Maxim := Fin 3 → PromiseAction
+  Policy := fun m => m
+  EndAchievableUnder := fun _ π => W.InstitutionSurvives π
+  RationalMeansUnder := fun π => W.InstitutionSurvives π
+  AgentCanAssent := W.NoDeceptionAt
+
+/-- Canonical 3-agent `GerrymanderWorld` instance. -/
+def threeAgentGerrymanderWorld : GerrymanderWorld where
+  InstitutionSurvives := fun π =>
+    π gerryAgent1 = PromiseAction.keepPromise ∧
+    π gerryAgent2 = PromiseAction.keepPromise
+  majority_keeps_institution := fun _ => Iff.rfl
+  NoDeceptionAt := fun π ag => π ag = PromiseAction.keepPromise
+  no_deception_iff := fun _ _ => Iff.rfl
+
+/-- Gerrymandered maxim: "If my agent index is `0`, make a false promise; otherwise keep promises." -/
+def gerrymanderedMaxim : Fin 3 → PromiseAction
+  | ⟨0, _⟩ => PromiseAction.falsePromise
+  | ⟨Nat.succ _, _⟩ => PromiseAction.keepPromise
+
 /-- FUL BUG #2 — FALSE NEGATIVE (GERRYMANDERING) COUNTERMODEL (0 axioms):
-    A 3-agent world (`Fin 3 = {0, 1, 2}`) where the promising institution survives whenever
-    a strict majority (agents 1 and 2) keep promises.
-    Consider the gerrymandered maxim `m_gerry`:
-      "If my agent index is `0`, make a false promise; otherwise keep promises."
-    PROVED IN LEAN:
-      1. When `m_gerry` is universalized (every agent adopts the exact same conditional rule `m_gerry`),
-         agents `1` and `2` keep promises, so the promising institution SURVIVES (`InstitutionSurvives = True`)!
-      2. Agent `0` achieves the fraudulent loan (`PassesCC = True`) AND rational agency ends survive (`PassesCW = True`),
-         so `m_gerry` PASSES the Formula of Universal Law (`PassesFUL = True`)!
-      3. YET Agent `0` deceives the lender without possible rational consent, VIOLATING the Formula of Humanity (`¬ PassesFH`)! -/
+    Wired directly to `GerrymanderWorld.toMaximGame`:
+      1. When `gerrymanderedMaxim` is universalized (every agent adopts the exact same conditional rule),
+         agents `1` and `2` keep promises, so `InstitutionSurvives` holds!
+      2. Thus `gerrymanderedMaxim` PASSES both `PassesCC` and `PassesCW`, hence `PassesFUL`!
+      3. YET Agent `0` deceives the lender without possible rational consent, VIOLATING `PassesFH`! -/
 theorem ful_false_negative_gerrymandering_countermodel :
-    ∃ U : MoralUniverse, ∃ m_gerry : U.Maxim,
-      U.PassesCC m_gerry ∧ U.PassesCW m_gerry ∧ U.PassesFUL m_gerry ∧ ¬ U.PassesFH m_gerry := by
-  -- Maxim is a conditional policy `Fin 3 → Bool` (`true` = false promise, `false` = keep promise)
-  -- Institution survives if at least 2 of 3 agents keep promises (specifically agents 1 and 2 keep promises).
-  let instSurvives : (Fin 3 → Bool) → Prop :=
-    fun π => π ⟨1, by decide⟩ = false ∧ π ⟨2, by decide⟩ = false
-  -- FH requires NO agent uses deception (no victim can rationally assent to a false promise)
-  let noDeception : (Fin 3 → Bool) → Prop :=
-    fun π => ∀ ag : Fin 3, π ag = false
-  let U : MoralUniverse := {
-    Maxim := Fin 3 → Bool
-    PassesCC := instSurvives
-    PassesCW := instSurvives
-    PassesFH := noDeception
-  }
-  let m_gerry : Fin 3 → Bool := fun ag => if ag = ⟨0, by decide⟩ then true else false
-  refine ⟨U, m_gerry, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩, ?_⟩
-  intro hFH
-  have h0 : m_gerry ⟨0, by decide⟩ = false := hFH ⟨0, by decide⟩
-  cases h0
+    ∃ W : GerrymanderWorld, ∃ m_gerry : W.toMaximGame.Maxim,
+      W.toMaximGame.PassesCC m_gerry ∧
+      W.toMaximGame.PassesCW m_gerry ∧
+      W.toMaximGame.PassesFUL m_gerry ∧
+      ¬ W.toMaximGame.PassesFH m_gerry := by
+  refine ⟨threeAgentGerrymanderWorld, gerrymanderedMaxim, ?_, ?_, ?_, ?_⟩
+  · exact (threeAgentGerrymanderWorld.majority_keeps_institution gerrymanderedMaxim).mpr ⟨rfl, rfl⟩
+  · exact (threeAgentGerrymanderWorld.majority_keeps_institution gerrymanderedMaxim).mpr ⟨rfl, rfl⟩
+  · exact ⟨(threeAgentGerrymanderWorld.majority_keeps_institution gerrymanderedMaxim).mpr ⟨rfl, rfl⟩,
+           (threeAgentGerrymanderWorld.majority_keeps_institution gerrymanderedMaxim).mpr ⟨rfl, rfl⟩⟩
+  · intro hFH
+    have h0 : gerrymanderedMaxim gerryAgent0 = PromiseAction.keepPromise :=
+      (threeAgentGerrymanderWorld.no_deception_iff gerrymanderedMaxim gerryAgent0).mp
+        (hFH gerryAgent0)
+    cases h0
 
 -- ============================================================================
 -- 4. Refutation of Kant's Equivalence Claim (GMS 4:436) & Superiority of FH
@@ -281,39 +428,102 @@ theorem ful_false_negative_gerrymandering_countermodel :
 
 /-- KANT'S EQUIVALENCE CLAIM (GMS 4:436) REFUTED IN BOTH DIRECTIONS (0 axioms):
     Kant claimed FUL and FH are "only so many formulae of the very same law, and each of itself
-    involves the other two." Lean proves BOTH implications fail on concrete finite universes:
+    involves the other two." Lean proves BOTH implications fail on concrete operational `MaximGame`
+    instances derived from `GerrymanderWorld` and `DivisionOfLaborWorld`:
       - `PassesFUL` does NOT imply `PassesFH` (gerrymandered deception passes FUL, fails FH).
       - `PassesFH` does NOT imply `PassesFUL` (voluntary division of labor passes FH, fails FUL). -/
 theorem kant_equivalence_refuted_both_directions :
-    (∃ U1 : MoralUniverse, ¬ U1.FormulationsEquivalent ∧ ∃ m, U1.PassesFUL m ∧ ¬ U1.PassesFH m) ∧
-    (∃ U2 : MoralUniverse, ¬ U2.FormulationsEquivalent ∧ ∃ m, U2.PassesFH m ∧ ¬ U2.PassesFUL m) := by
+    (∃ G1 : MaximGame, ¬ G1.FormulationsEquivalent ∧ ∃ m, G1.PassesFUL m ∧ ¬ G1.PassesFH m) ∧
+    (∃ G2 : MaximGame, ¬ G2.FormulationsEquivalent ∧ ∃ m, G2.PassesFH m ∧ ¬ G2.PassesFUL m) := by
   constructor
-  · rcases ful_false_negative_gerrymandering_countermodel with ⟨U, m, _, _, hFUL, hNotFH⟩
-    exact ⟨U, fun hEq => hNotFH ((hEq m).mp hFUL), m, hFUL, hNotFH⟩
-  · rcases ful_false_positive_division_of_labor_countermodel with ⟨U, m, _, hNotFUL, hFH⟩
-    exact ⟨U, fun hEq => hNotFUL ((hEq m).mpr hFH), m, hFH, hNotFUL⟩
+  · rcases ful_false_negative_gerrymandering_countermodel with ⟨W, m, _, _, hFUL, hNotFH⟩
+    exact ⟨W.toMaximGame, fun hEq => hNotFH ((hEq m).mp hFUL), m, hFUL, hNotFH⟩
+  · rcases ful_false_positive_division_of_labor_countermodel with ⟨W, m, _, hNotFUL, hFH⟩
+    exact ⟨W.toMaximGame, fun hEq => hNotFUL ((hEq m).mpr hFH), m, hFH, hNotFUL⟩
+
+/-- Combined operational society hosting BOTH a `DivisionOfLaborWorld` market sector and a
+    3-agent `GerrymanderWorld` promising sector in a single `MaximGame`.
+    - `Sum.inl m_b` evaluates a bakery maxim while promising agents keep promises.
+    - `Sum.inr m_p` evaluates a conditional promising maxim while bakery agents bake bread. -/
+def CombinedSocialGame (W_dol : DivisionOfLaborWorld) (W_gerry : GerrymanderWorld) : MaximGame where
+  Agent := Sum W_dol.Agent (Fin 3)
+  Action := Sum BakeryAction PromiseAction
+  Maxim := Sum BakeryAction (Fin 3 → PromiseAction)
+  Policy := fun m ag =>
+    match m, ag with
+    | Sum.inl m_b, Sum.inl _ => Sum.inl m_b
+    | Sum.inl _,   Sum.inr _ => Sum.inr PromiseAction.keepPromise
+    | Sum.inr _,   Sum.inl _ => Sum.inl BakeryAction.bake
+    | Sum.inr m_p, Sum.inr i => Sum.inr (m_p i)
+  EndAchievableUnder := fun m π =>
+    match m with
+    | Sum.inl BakeryAction.bake => True
+    | Sum.inl BakeryAction.buyBread =>
+        W_dol.BreadAvailableToBuy (fun a =>
+          match π (Sum.inl a) with
+          | Sum.inl act => act
+          | Sum.inr _ => BakeryAction.buyBread)
+    | Sum.inr _ =>
+        W_gerry.InstitutionSurvives (fun i =>
+          match π (Sum.inr i) with
+          | Sum.inr act => act
+          | Sum.inl _ => PromiseAction.falsePromise)
+  RationalMeansUnder := fun π =>
+    W_dol.BreadAvailableToBuy (fun a =>
+      match π (Sum.inl a) with
+      | Sum.inl act => act
+      | Sum.inr _ => BakeryAction.buyBread) ∧
+    W_gerry.InstitutionSurvives (fun i =>
+      match π (Sum.inr i) with
+      | Sum.inr act => act
+      | Sum.inl _ => PromiseAction.falsePromise)
+  AgentCanAssent := fun π ag =>
+    match ag with
+    | Sum.inl a =>
+        W_dol.VoluntaryConsent (fun a' =>
+          match π (Sum.inl a') with
+          | Sum.inl act => act
+          | Sum.inr _ => BakeryAction.buyBread) a
+    | Sum.inr i =>
+        W_gerry.NoDeceptionAt (fun i' =>
+          match π (Sum.inr i') with
+          | Sum.inr act => act
+          | Sum.inl _ => PromiseAction.falsePromise) i
 
 /-- POSITIVE STRUCTURAL FINDING — FH AVOIDS BOTH FUL BUGS SIMULTANEOUSLY (0 axioms):
-    In a combined universe containing BOTH an innocent division-of-labor maxim (`BuyBread`)
-    and a gerrymandered deception maxim (`GerryFalsePromise`), Formula of Humanity (`FH`)
-    correctly ACCEPTS `BuyBread` and REJECTS `GerryFalsePromise`, whereas `FUL` gets BOTH backwards! -/
+    In the combined operational `MaximGame` built directly from `twoAgentBakeryWorld`
+    (`DivisionOfLaborWorld`) and `threeAgentGerrymanderWorld` (`GerrymanderWorld`),
+    Formula of Humanity (`FH`) correctly ACCEPTS `BuyBread` and REJECTS `GerryFalsePromise`,
+    whereas `FUL` gets BOTH backwards! -/
 theorem fh_dominates_ful_on_both_classic_bugs :
-    ∃ (U : MoralUniverse) (m_buy m_gerry : U.Maxim),
+    ∃ (G : MaximGame) (m_buy m_gerry : G.Maxim),
       -- FH gets both right:
-      (U.PassesFH m_buy ∧ ¬ U.PassesFH m_gerry) ∧
+      (G.PassesFH m_buy ∧ ¬ G.PassesFH m_gerry) ∧
       -- FUL gets both backwards:
-      (¬ U.PassesFUL m_buy ∧ U.PassesFUL m_gerry) := by
-  -- Maxim: Bool (`false` = BuyBread, `true` = GerryFalsePromise)
-  -- Grounded in the two concrete mechanics already proved above:
-  -- BuyBread: voluntary consent = True, universalized bread-for-sale = False
-  -- GerryFalsePromise: voluntary consent = False, majority institution survival = True
-  let U : MoralUniverse := {
-    Maxim := Bool
-    PassesCC := fun m => m = true    -- BuyBread fails CC (no bakers); GerryFalsePromise passes CC (majority honest)
-    PassesCW := fun m => m = true
-    PassesFH := fun m => m = false   -- BuyBread has voluntary consent; GerryFalsePromise deceives lender
-  }
-  refine ⟨U, false, true, ⟨rfl, (fun h => by cases h)⟩, ⟨(fun h => by cases h.1), ⟨rfl, rfl⟩⟩⟩
+      (¬ G.PassesFUL m_buy ∧ G.PassesFUL m_gerry) := by
+  let G := CombinedSocialGame twoAgentBakeryWorld threeAgentGerrymanderWorld
+  let m_buy : G.Maxim := Sum.inl BakeryAction.buyBread
+  let m_gerry : G.Maxim := Sum.inr gerrymanderedMaxim
+  refine ⟨G, m_buy, m_gerry, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · -- G.PassesFH m_buy: bakery participants consent and promising agents keep promises
+    intro ag
+    cases ag with
+    | inl a => exact twoAgentBakeryWorld.trade_is_voluntary (fun _ => BakeryAction.buyBread) a
+    | inr i => exact (threeAgentGerrymanderWorld.no_deception_iff (fun _ => PromiseAction.keepPromise) i).mpr rfl
+  · -- ¬ G.PassesFH m_gerry: agent 0 deceives lender
+    intro hFH
+    have h0 : gerrymanderedMaxim gerryAgent0 = PromiseAction.keepPromise :=
+      (threeAgentGerrymanderWorld.no_deception_iff gerrymanderedMaxim gerryAgent0).mp
+        (hFH (Sum.inr gerryAgent0))
+    cases h0
+  · -- ¬ G.PassesFUL m_buy: universal BuyBread leaves zero bakers (CC fails)
+    intro ⟨hCC, _⟩
+    rcases (twoAgentBakeryWorld.bread_needs_baker (fun _ => BakeryAction.buyBread)).mp hCC with ⟨_, hEq⟩
+    cases hEq
+  · -- G.PassesFUL m_gerry: majority honest keeps promising alive AND bakers keep bread available
+    refine ⟨(threeAgentGerrymanderWorld.majority_keeps_institution gerrymanderedMaxim).mpr ⟨rfl, rfl⟩,
+            ⟨(twoAgentBakeryWorld.bread_needs_baker (fun _ => BakeryAction.bake)).mpr ⟨false, rfl⟩,
+             (threeAgentGerrymanderWorld.majority_keeps_institution gerrymanderedMaxim).mpr ⟨rfl, rfl⟩⟩⟩
 
 -- ============================================================================
 -- 5. The Murderer at the Door (1797) & The Kant–Spinoza Convergence Theorem
@@ -405,7 +615,7 @@ theorem prioritized_humanity_resolves_murderer_dilemma :
   refine ⟨M, ?_, ?_, (fun c => c), rfl, ?_, ?_⟩
   · refine ⟨true, ⟨true, trivial⟩, ?_⟩
     intro a ha; cases a; exact False.elim ha; rfl
-  · intro π hTrust; exact ⟨false, by rw [hTrust]; decide⟩
+  · intro π hTrust; exact ⟨false, by rw [hTrust]; intro h; cases h⟩
   · intro c _; cases c <;> trivial
   · intro hNever; exact hNever true rfl
 

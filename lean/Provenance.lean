@@ -28,6 +28,8 @@ structure Claim where
   sectionNum : Nat
   ref : String
   kind : String
+  rawCharStart : Nat
+  rawCharEnd : Nat
   offset : Nat
   quote : String
   passageText : String
@@ -75,6 +77,7 @@ def claimValid (sourceIds : List String) (c : Claim) : Bool :=
   c.sectionNum > 0 &&
   !c.ref.isEmpty &&
   !c.kind.isEmpty &&
+  c.rawCharStart < c.rawCharEnd &&
   quoteMatchesAt c.passageText c.quote c.offset
 
 def allUnique [BEq α] : List α → Bool
